@@ -166,3 +166,25 @@ Potential extensions:
 ---
 
 ## 📁 Project Structure
+
+TENNIS ATP/
+│
+├── data/
+│   ├── raw/                         # Original ATP dataset (Jeff Sackmann)
+│   │   └── atp_matches_2024.csv
+│   ├── clean/                       # Fully cleaned datasets
+│   │   └── atp_matches_2024_clean.csv
+│
+├── notebooks/
+│   ├── 01_raw_eda_cleaning.ipynb    # RAW inspection, anomaly detection, cleaning pipeline
+│   └── 02_eda_analysis.ipynb        # Exploratory Data Analysis (EDA)
+│
+├── exports/                         # HTML exports of notebooks 
+│
+├── sql/                             # SQL scripts (next phase)
+│
+├── powerbi/                         # Power BI model & visuals (upcoming)
+│
+├── tennis_atp/                      # Local copy of Jeff Sackmann dataset (optional)
+│
+└── README.md                        # Project documentation
