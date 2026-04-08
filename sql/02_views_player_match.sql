@@ -1,8 +1,3 @@
--- VIEW: vw_player_matches
--- PURPOSE: Converts match-level data into player-level rows (2 per match)
--- AUTHOR: Milos
--- YEAR: 2024
--- NOTES:
 -- - Handles serve/break KPIs
 -- - Straight sets logic for BO3/BO5
 -- - Upset detection based on ranking (with NULL handling)
@@ -11,7 +6,9 @@
 DROP VIEW IF EXISTS vw_player_matches CASCADE;
 
 CREATE VIEW vw_player_matches AS
-/* ============================ WINNER ROW ============================ */
+
+--  Winner row 
+
 SELECT
     CONCAT(tourney_id, '_', match_num) AS match_id,
     tourney_id,
@@ -88,7 +85,8 @@ END AS is_upset
 FROM matches_clean
 UNION ALL
 
-/* ============================ LOSER ROW ============================ */
+/* Loser row */
+
 SELECT
     CONCAT(tourney_id, '_', match_num) AS match_id,
     tourney_id,
@@ -131,16 +129,19 @@ SELECT
     l_bpSaved AS break_saved,
 
 -- Serve percentages
+
 CASE WHEN l_svpt > 0 THEN ROUND((l_1stIn * 1.0 / l_svpt)::numeric, 4) END AS first_serve_pct,
     CASE WHEN l_1stIn > 0 THEN ROUND((l_1stWon * 1.0 / l_1stIn)::numeric, 4) END AS first_serve_win_pct,
     CASE WHEN (l_svpt - l_1stIn) > 0 THEN ROUND((l_2ndWon * 1.0 / (l_svpt - l_1stIn))::numeric, 4) END AS second_serve_win_pct,
     CASE WHEN l_svpt > 0 THEN ROUND(((l_1stWon + l_2ndWon) * 1.0 / l_svpt)::numeric, 4) END AS total_serve_win_pct,
 
 -- Break percentages
+
 CASE WHEN w_bpFaced > 0 THEN ROUND(((w_bpFaced - w_bpSaved) * 1.0 / w_bpFaced)::numeric, 4) END AS break_conversion_pct,
     CASE WHEN l_bpFaced > 0 THEN ROUND((l_bpSaved * 1.0 / l_bpFaced)::numeric, 4) END AS break_save_pct,
 
 -- Advanced Analytics: Dominance Ratio & Clutch Index
+
 ROUND(
         ((CASE WHEN w_svpt > 0 THEN ((w_svpt - w_1stWon - w_2ndWon) * 1.0 / w_svpt) ELSE 0 END) / 
         NULLIF(CASE WHEN l_svpt > 0 THEN ((l_svpt - l_1stWon - l_2ndWon) * 1.0 / l_svpt) ELSE 0 END, 0))::numeric, 4
@@ -151,6 +152,7 @@ ROUND(
     ) AS clutch_index,
 
 -- Match flags
+
 CASE
     WHEN best_of = 3
     AND num_sets = 2 THEN TRUE

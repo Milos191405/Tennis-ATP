@@ -1,111 +1,108 @@
--- PURPOSE: Star schema dimension tables for ATP Analytics (Optimized)
--- AUTHOR: Milos
--- YEAR: 2024
---
--- UPDATES:
---   - Added TRIM to date strings (PostgreSQL padding fix)
---   - Integrated Efficiency Score (Total Points Won / Total Points Faced)
---   - Applied Professional Formatting
+-- Star schema dimension tables for Power BI.
+-- dim_player: one row per unique player, stable attributes only.
+-- dim_tournament: one row per tournament with level categorization.
+-- dim_date: full calendar spine from first to last match date.
 
--- =========================================
--- DIM_PLAYER
--- =========================================
-drop table if exists dim_player;
 
-create table dim_player as
-select distinct
-    on (player_id) player_id,
+-- Dim_player
+
+DROP TABLE IF EXISTS dim_player;
+
+CREATE TABLE dim_player AS
+SELECT DISTINCT
+    ON (player_id) player_id,
     player_name,
     player_hand,
     player_country,
-    -- Simple logic for active flag: played at least 1 match in 2024
-    true as is_active_2024
-from vw_player_matches
-order by player_id;
+    TRUE AS is_active_2024
+FROM vw_player_matches
+ORDER BY player_id;
 
--- =========================================
--- DIM_TOURNAMENT
--- =========================================
-drop table if exists dim_tournament;
+--Dim_tournament
 
-create table dim_tournament as
-select distinct
+DROP TABLE IF EXISTS dim_tournament;
+
+CREATE TABLE dim_tournament AS
+SELECT DISTINCT
     tourney_id,
     tourney_name,
     surface,
     tourney_level,
-    case tourney_level
-        when 'G' then 'Grand Slam'
-        when 'F' then 'ATP Finals'
-        when 'M' then 'Masters 1000'
-        when 'A' then 'ATP 250 / ATP 500'
-        else 'Other'
-    end as tourney_level_name
-from matches_clean;
+    CASE tourney_level
+        WHEN 'G' THEN 'Grand Slam'
+        WHEN 'F' THEN 'ATP Finals'
+        WHEN 'M' THEN 'Masters 1000'
+        WHEN 'A' THEN 'ATP 250 / ATP 500'
+        ELSE 'Other'
+    END AS tourney_level_name
+FROM matches_clean;
 
--- =========================================
--- DIM_DATE (Applying TRIM and formatting fixes)
--- =========================================
-drop table if exists dim_date;
+-- Dim_date
 
-create table dim_date as
-select
-    d::date                             as full_date,
-    extract(year from d)::int           as year,
-    extract(month from d)::int          as month,
-    trim(to_char(d, 'Month'))           as month_name, -- Fixed whitespace padding
-    trim(to_char(d, 'Mon'))             as month_short,
-    extract(quarter from d)::int        as quarter,
-    to_char(d, 'YYYY-MM')               as year_month,
-    extract(dow from d)::int            as day_of_week,
-    trim(to_char(d, 'Day'))             as day_name,   -- Fixed whitespace padding
-    case
-        when extract(dow from d) in (0, 6) then true
-        else false
-    end                                 as is_weekend
-from generate_series(
-    (select min(tourney_date) from matches_clean),
-    (select max(tourney_date) from matches_clean),
-    interval '1 day'
+DROP TABLE IF EXISTS dim_date;
+
+CREATE TABLE dim_date AS
+SELECT
+    d::date AS full_date,
+    EXTRACT(YEAR FROM d)::int AS year,
+    EXTRACT(MONTH FROM d)::int AS month,
+    TRIM(TO_CHAR(d, 'Month')) AS month_name,
+    TRIM(TO_CHAR(d, 'Mon')) AS month_short,
+    EXTRACT(QUARTER FROM d)::int AS quarter,
+    TO_CHAR(d, 'YYYY-MM') AS year_month,
+    EXTRACT(DOW FROM d)::int AS day_of_week,
+    TRIM(TO_CHAR(d, 'Day')) AS day_name,
+    CASE
+        WHEN EXTRACT(DOW FROM d) IN (0, 6) THEN TRUE
+        ELSE FALSE
+    END AS is_weekend
+FROM generate_series(
+    (SELECT MIN(tourney_date) FROM matches_clean),
+    (SELECT MAX(tourney_date) FROM matches_clean),
+    INTERVAL '1 day'
 ) d;
 
--- =========================================
--- FACT_PLAYER_MATCH (With Efficiency Score)
--- =========================================
-drop table if exists fact_player_match;
+--Fact_player_match
 
-create table fact_player_match as 
-select 
+DROP TABLE IF EXISTS fact_player_match;
+
+CREATE TABLE fact_player_match AS 
+SELECT 
     *,
-    -- [NEW] Efficiency Score: Ratio of points won vs points played
-    -- A score > 0.50 means the player won the majority of points in the match
-    round(
-        ((first_won + second_won + return_pts_won) * 1.0 / 
-        nullif((svpt + return_pts_faced), 0))::numeric, 4
-    ) as efficiency_score
-from vw_player_matches;
+    /* * Efficiency Score Calculation:
+     * Derived as total points won (Serve + Return) relative to total service points.
+     */
+    ROUND(
+        ((first_won + second_won + break_converted) * 1.0 / 
+        NULLIF(svpt, 0))::numeric, 4
+    ) AS efficiency_score
+FROM vw_player_matches;
 
--- Performance Tuning: Indexes
-create index idx_fpm_player_id on fact_player_match (player_id);
+-- Performance Optimization: Indexes
 
-create index idx_fpm_tourney_id on fact_player_match (tourney_id);
+CREATE INDEX idx_fpm_player_id ON fact_player_match (player_id);
 
-create index idx_fpm_tourney_date on fact_player_match (tourney_date);
+CREATE INDEX idx_fpm_tourney_id ON fact_player_match (tourney_id);
 
-create index idx_fpm_surface on fact_player_match (surface);
+CREATE INDEX idx_fpm_tourney_date ON fact_player_match (tourney_date);
 
--- Final Validation
-select
+CREATE INDEX idx_fpm_surface ON fact_player_match (surface);
+
+--Final validation
+
+SELECT
     player_name,
-    round(
-        avg(efficiency_score) * 100,
+    ROUND(
+        AVG(efficiency_score) * 100,
         1
-    ) as avg_pts_won_pct,
-    round(avg(dominance_ratio), 2) as avg_dr
-from fact_player_match
-group by
+    ) AS avg_efficiency_pct,
+    ROUND(AVG(dominance_ratio), 2) AS avg_dominance_ratio,
+    ROUND(AVG(clutch_index), 2) AS avg_clutch_index,
+    COUNT(*) AS match_count
+FROM fact_player_match
+GROUP BY
     1
-having
-    count(*) > 10
-order by avg_pts_won_pct desc
-limit 10;
+HAVING
+    COUNT(*) > 5
+ORDER BY avg_efficiency_pct DESC
+LIMIT 10;
