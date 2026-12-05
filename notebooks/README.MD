@@ -181,9 +181,9 @@ TENNIS ATP/
 │
 ├── exports/                         # HTML exports of notebooks 
 │
-├── sql/                             # SQL scripts (next phase)
+├── sql/                             # Phase 2: PostgreSQL Star Schema & analytical scripts
 │
-├── powerbi/                         # Power BI model & visuals (upcoming)
+├── powerbi/                         # Phase 3: Power BI PBIP model, theme & 3-page dashboard
 │
 ├── tennis_atp/                      # Local copy of Jeff Sackmann dataset (optional)
 │

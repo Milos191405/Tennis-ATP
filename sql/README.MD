@@ -36,9 +36,11 @@ The following technical optimizations were applied to ensure report responsivene
 ---
 
 ## Project Structure
-* `01_atp_matches_clean.sql` – Table initialization and primary data layer cleaning.
-* `02_vw_player_matches.sql` – Transformation engine for percentage calculations and advanced metrics.
-* `03_dimensions_and_fact_load.sql` – Final script for Star Schema generation, indexing, and integrity validation.
+* `01_cleaning.sql` – Table initialization and primary data layer cleaning.
+* `02_views_player_match.sql` – Transformation engine for percentage calculations and advanced metrics.
+* `03_dimensions.sql` – Dimension table creation (`dim_player`, `dim_tournament`, `dim_date`).
+* `04_fact_tables.sql` – Physical Star Schema fact table load (`fact_player_match`), indexing, and integrity validation.
+* `05_analysis.sql` – Analytical SQL queries and exploratory aggregations.
 * `data_dictionary.md` – Technical definitions for all database entities.
 
 ---
