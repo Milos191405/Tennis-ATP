@@ -1,0 +1,43 @@
+table Player2
+	lineageTag: ea7d40e4-5232-40af-a235-024649be1486
+
+	column player_id
+		formatString: 0
+		lineageTag: f6228c19-e9f7-4b09-94eb-7ce042cecb67
+		summarizeBy: sum
+		isNameInferred
+		sourceColumn: [player_id]
+
+		annotation SummarizationSetBy = Automatic
+
+	column player_name
+		lineageTag: a3dd92a8-08cd-4c74-82b1-bfcbb065e34a
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [player_name]
+
+		annotation SummarizationSetBy = Automatic
+
+	column player_country
+		lineageTag: debab880-3e8d-4272-a273-8964a55557fe
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [player_country]
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Player2 = calculated
+		mode: import
+		source = ```
+				
+				SELECTCOLUMNS(
+				    dim_player,
+				    "player_id", dim_player[player_id],
+				    "player_name", dim_player[player_name],
+				    "player_country", dim_player[player_country]
+				)
+				
+				```
+
+	annotation PBI_Id = 2dd78e64fb4b46e0aececcade94915e6
+

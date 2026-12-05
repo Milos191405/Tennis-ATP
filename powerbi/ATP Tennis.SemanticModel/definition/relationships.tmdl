@@ -1,0 +1,26 @@
+relationship ade36b92-d8bd-467b-a53c-a3befce73689
+	joinOnDateBehavior: datePartOnly
+	fromColumn: dim_date.full_date
+	toColumn: LocalDateTable_a2ac0bc7-37d7-486e-aea7-aee4eeb67ed4.Date
+
+relationship 0677848d-1107-4d40-941a-2e95572f5b89
+	joinOnDateBehavior: datePartOnly
+	fromColumn: vw_head_to_head.tourney_date
+	toColumn: LocalDateTable_982bf491-7bbe-4b35-80c6-bf60e777b5f3.Date
+
+relationship AutoDetected_b26eab63-51b7-4698-b954-176096e72b10
+	fromColumn: fact_player_match.match_id
+	toColumn: vw_head_to_head.match_id
+
+relationship AutoDetected_9f03bafc-e7fe-4a96-a035-38fc8a17c7a2
+	fromColumn: fact_player_match.tourney_id
+	toColumn: dim_tournament.tourney_id
+
+relationship AutoDetected_fc986f13-78f7-4e99-a945-fa2cfea80c6b
+	fromColumn: fact_player_match.player_name
+	toColumn: dim_player.player_name
+
+relationship f51c5d75-ddc7-4341-bd77-aad4aa3e4bb5
+	fromColumn: fact_player_match.tourney_date
+	toColumn: dim_date.full_date
+

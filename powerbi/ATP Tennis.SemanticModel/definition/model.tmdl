@@ -1,0 +1,28 @@
+model Model
+	culture: en-US
+	defaultPowerBIDataSourceVersion: powerBI_V3
+	sourceQueryCulture: en-US
+	dataAccessOptions
+		legacyRedirects
+		returnErrorValuesAsNull
+
+annotation __PBI_TimeIntelligenceEnabled = 1
+
+annotation PBI_QueryOrder = ["dim_date","dim_player","dim_tournament","vw_head_to_head","fact_player_match","Table"]
+
+annotation PBI_ProTooling = ["DevMode"]
+
+ref table DateTableTemplate_1f626c89-27c1-4c6f-9b8d-c695f13e8b75
+ref table dim_date
+ref table LocalDateTable_a2ac0bc7-37d7-486e-aea7-aee4eeb67ed4
+ref table dim_player
+ref table dim_tournament
+ref table vw_head_to_head
+ref table LocalDateTable_982bf491-7bbe-4b35-80c6-bf60e777b5f3
+ref table fact_player_match
+ref table Serve_Labels
+ref table Table
+ref table Player2
+
+ref cultureInfo en-US
+

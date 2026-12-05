@@ -1,0 +1,120 @@
+{
+  "version": "1.1.0",
+  "diagrams": [
+    {
+      "ordinal": 0,
+      "scrollPosition": {
+        "x": 647.15294117647068,
+        "y": 0
+      },
+      "nodes": [
+        {
+          "location": {
+            "x": 1693.4585179907472,
+            "y": 0
+          },
+          "nodeIndex": "dim_date",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 1
+        },
+        {
+          "location": {
+            "x": 927.62925899537368,
+            "y": 583.7069070740755
+          },
+          "nodeIndex": "dim_player",
+          "size": {
+            "height": 200,
+            "width": 234
+          },
+          "zIndex": 2
+        },
+        {
+          "location": {
+            "x": 1219.7421747987921,
+            "y": 236.53883324862528
+          },
+          "nodeIndex": "fact_player_match",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 3
+        },
+        {
+          "location": {
+            "x": 780.51344412393109,
+            "y": 0
+          },
+          "nodeIndex": "vw_head_to_head",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 4
+        },
+        {
+          "location": {
+            "x": 1750.8467532848647,
+            "y": 617.976247083091
+          },
+          "nodeIndex": "dim_tournament",
+          "size": {
+            "height": 200,
+            "width": 234
+          },
+          "zIndex": 5
+        },
+        {
+          "location": {
+            "x": 637.67448563152186,
+            "y": 415.43518236507492
+          },
+          "nodeIndex": "Serve_Labels",
+          "nodeLineageTag": "91be029c-e97f-4c39-9248-c87705b44123",
+          "size": {
+            "height": 152,
+            "width": 234
+          },
+          "zIndex": 6
+        },
+        {
+          "location": {
+            "x": 1397.1722676533427,
+            "y": 344.98812354154552
+          },
+          "nodeIndex": "Table",
+          "nodeLineageTag": "5e5db5c2-744b-4591-93ed-e407415523e1",
+          "size": {
+            "height": 128,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 1397.1722676533427,
+            "y": 308.98812354154552
+          },
+          "nodeIndex": "Player2",
+          "size": {
+            "height": 200,
+            "width": 234
+          },
+          "zIndex": 0
+        }
+      ],
+      "name": "All tables",
+      "zoomValue": 88.541666666666657,
+      "pinKeyFieldsToTop": false,
+      "showExtraHeaderInfo": false,
+      "hideKeyFieldsWhenCollapsed": false,
+      "tablesLocked": false
+    }
+  ],
+  "selectedDiagram": "All tables",
+  "defaultDiagram": "All tables"
+}

@@ -1,0 +1,38 @@
+table Serve_Labels
+	lineageTag: 91be029c-e97f-4c39-9248-c87705b44123
+
+	column Stat
+		lineageTag: 0dc9c3da-e13b-477f-b43a-4426d681ffcd
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Stat]
+		sortByColumn: Sort
+
+		annotation SummarizationSetBy = Automatic
+
+	column Sort
+		formatString: 0
+		lineageTag: 13762e8f-fb72-4902-a091-de9c23ccac0e
+		summarizeBy: sum
+		isNameInferred
+		sourceColumn: [Sort]
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Serve_Labels = calculated
+		mode: import
+		source =
+				
+				DATATABLE(
+				    "Stat", STRING,
+				    "Sort", INTEGER,
+				    {
+				        {"1st serve in %", 1},
+				        {"1st serve won %", 2},
+				        {"Break save %", 3},
+				        {"Break convert %", 4}
+				    }
+				)
+
+	annotation PBI_Id = 48727ca22c3e45319be6783a9995c901
+
