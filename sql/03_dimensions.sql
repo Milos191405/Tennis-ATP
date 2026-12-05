@@ -3,7 +3,6 @@
 -- dim_tournament: one row per tournament with level categorization.
 -- dim_date: full calendar spine from first to last match date.
 
-
 -- Dim_player
 
 DROP TABLE IF EXISTS dim_player;

@@ -1,10 +1,7 @@
--- Creates the raw table, loads data from CSV,
--- and produces matches_clean as the filtered working dataset.
--- Validation query confirms data integrity after cleaning.
+-- create raw table
+DROP TABLE IF EXISTS atp_matches_2024_clean CASCADE;
 
-drop table if exists atp_matches_2024_clean cascade;
-
-create table atp_matches_2024_clean (
+CREATE TABLE atp_matches_2024_clean (
     tourney_id varchar(50),
     tourney_name varchar(255),
     surface varchar(50),
@@ -60,41 +57,46 @@ create table atp_matches_2024_clean (
     invalid_set boolean
 );
 
-copy atp_matches_2024_clean
-from 'C:/atp_matches_2024_clean.csv'
-with (
-        format csv,
-        header true,
-        delimiter ',',
-        quote '"',
-        escape '"'
+-- load data from csv
+COPY atp_matches_2024_clean
+FROM 'C:/atp_matches_2024_clean.csv'
+WITH (
+        FORMAT CSV,
+        HEADER TRUE,
+        DELIMITER ',',
+        QUOTE '"',
+        ESCAPE '"'
     );
 
-drop table if exists matches_clean;
+-- create cleaned dataset
+DROP TABLE IF EXISTS matches_clean;
 
-create table matches_clean as
-select *
-from atp_matches_2024_clean
-where
-    score is not null
-    and trim(score) <> ''
-    and score not like '%RET%'
-    and score not like '%W/O%'
-    and score not like '%DEF%'
-    and score not like '%ABD%'
-    and invalid_set = false
-    and unfinished = false;
+CREATE TABLE matches_clean AS
+SELECT *
+FROM atp_matches_2024_clean
+WHERE
+    score IS NOT NULL
+    AND TRIM(score) <> ''
+    AND score NOT LIKE '%RET%'
+    AND score NOT LIKE '%W/O%'
+    AND score NOT LIKE '%DEF%'
+    AND score NOT LIKE '%ABD%'
+    AND invalid_set = FALSE
+    AND unfinished = FALSE;
 
-select
-    count(*) as total_matches,
-    count(*) filter (
-        where
-            minutes is null
-    ) as missing_minutes,
-    count(*) filter (
-        where
-            score is null
-    ) as missing_scores,
-    count(distinct tourney_name) as total_tournaments,
-    count(distinct winner_id) as unique_players
-from matches_clean;
+-- validation
+SELECT
+    COUNT(*) AS total_matches,
+    COUNT(*) FILTER (
+        WHERE
+            minutes IS NULL
+    ) AS missing_minutes,
+    COUNT(*) FILTER (
+        WHERE
+            score IS NULL
+    ) AS missing_scores,
+    COUNT(DISTINCT tourney_name) AS total_tournaments,
+    COUNT(DISTINCT winner_id) AS unique_players
+FROM matches_clean;
+
+SELECT * FROM matches_clean

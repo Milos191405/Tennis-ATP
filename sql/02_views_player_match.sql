@@ -1,14 +1,10 @@
--- - Handles serve/break KPIs
--- - Straight sets logic for BO3/BO5
--- - Upset detection based on ranking (with NULL handling)
--- - Added Advanced Metrics: Dominance Ratio & Clutch Index (Fixed Numeric Casting)
-
+-- Drop existing view if it exists
 DROP VIEW IF EXISTS vw_player_matches CASCADE;
 
+-- Create player-level match view
 CREATE VIEW vw_player_matches AS
 
---  Winner row 
-
+-- Winner perspective
 SELECT
     CONCAT(tourney_id, '_', match_num) AS match_id,
     tourney_id,
@@ -50,17 +46,17 @@ SELECT
     w_bpFaced AS break_faced,
     w_bpSaved AS break_saved,
 
--- Serve percentages
+-- Serve metrics
 CASE WHEN w_svpt > 0 THEN ROUND((w_1stIn * 1.0 / w_svpt)::numeric, 4) END AS first_serve_pct,
     CASE WHEN w_1stIn > 0 THEN ROUND((w_1stWon * 1.0 / w_1stIn)::numeric, 4) END AS first_serve_win_pct,
     CASE WHEN (w_svpt - w_1stIn) > 0 THEN ROUND((w_2ndWon * 1.0 / (w_svpt - w_1stIn))::numeric, 4) END AS second_serve_win_pct,
     CASE WHEN w_svpt > 0 THEN ROUND(((w_1stWon + w_2ndWon) * 1.0 / w_svpt)::numeric, 4) END AS total_serve_win_pct,
 
--- Break percentages
+-- Break metrics
 CASE WHEN l_bpFaced > 0 THEN ROUND(((l_bpFaced - l_bpSaved) * 1.0 / l_bpFaced)::numeric, 4) END AS break_conversion_pct,
     CASE WHEN w_bpFaced > 0 THEN ROUND((w_bpSaved * 1.0 / w_bpFaced)::numeric, 4) END AS break_save_pct,
 
--- Advanced Analytics: Dominance Ratio & Clutch Index
+-- Advanced metrics
 ROUND(
         ((CASE WHEN l_svpt > 0 THEN ((l_svpt - l_1stWon - l_2ndWon) * 1.0 / l_svpt) ELSE 0 END) / 
         NULLIF(CASE WHEN w_svpt > 0 THEN ((w_svpt - w_1stWon - w_2ndWon) * 1.0 / w_svpt) ELSE 0 END, 0))::numeric, 4
@@ -85,8 +81,7 @@ END AS is_upset
 FROM matches_clean
 UNION ALL
 
-/* Loser row */
-
+-- Loser perspective
 SELECT
     CONCAT(tourney_id, '_', match_num) AS match_id,
     tourney_id,
@@ -128,20 +123,17 @@ SELECT
     l_bpFaced AS break_faced,
     l_bpSaved AS break_saved,
 
--- Serve percentages
-
+-- Serve metrics
 CASE WHEN l_svpt > 0 THEN ROUND((l_1stIn * 1.0 / l_svpt)::numeric, 4) END AS first_serve_pct,
     CASE WHEN l_1stIn > 0 THEN ROUND((l_1stWon * 1.0 / l_1stIn)::numeric, 4) END AS first_serve_win_pct,
     CASE WHEN (l_svpt - l_1stIn) > 0 THEN ROUND((l_2ndWon * 1.0 / (l_svpt - l_1stIn))::numeric, 4) END AS second_serve_win_pct,
     CASE WHEN l_svpt > 0 THEN ROUND(((l_1stWon + l_2ndWon) * 1.0 / l_svpt)::numeric, 4) END AS total_serve_win_pct,
 
--- Break percentages
-
+-- Break metrics
 CASE WHEN w_bpFaced > 0 THEN ROUND(((w_bpFaced - w_bpSaved) * 1.0 / w_bpFaced)::numeric, 4) END AS break_conversion_pct,
     CASE WHEN l_bpFaced > 0 THEN ROUND((l_bpSaved * 1.0 / l_bpFaced)::numeric, 4) END AS break_save_pct,
 
--- Advanced Analytics: Dominance Ratio & Clutch Index
-
+-- Advanced metrics
 ROUND(
         ((CASE WHEN w_svpt > 0 THEN ((w_svpt - w_1stWon - w_2ndWon) * 1.0 / w_svpt) ELSE 0 END) / 
         NULLIF(CASE WHEN l_svpt > 0 THEN ((l_svpt - l_1stWon - l_2ndWon) * 1.0 / l_svpt) ELSE 0 END, 0))::numeric, 4
@@ -152,7 +144,6 @@ ROUND(
     ) AS clutch_index,
 
 -- Match flags
-
 CASE
     WHEN best_of = 3
     AND num_sets = 2 THEN TRUE
@@ -165,3 +156,10 @@ CASE
     ELSE FALSE
 END AS is_upset
 FROM matches_clean;
+
+SELECT *
+FROM vw_player_matches
+WHERE
+    player_name = 'Alejandro Tabilo'
+    AND surface = 'Grass'
+ORDER BY player_rank ASC;
